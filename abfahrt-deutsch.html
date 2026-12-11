@@ -1087,7 +1087,7 @@ function chatView(){const c=U.chat;
   <div class="row"><button class="btn pri" data-a="chatSend" ${c.busy?'disabled':''}>Enviar</button></div></div>`}
 
 /* ============ SIMULACRO A/B/C/D ============ */
-const EXT={orden:'Orden de palabras',preg:'Preguntas',hora:'La hora',poss:'sein / ihr',prep:'Preposiciones',zahl:'Números',verbo:'Verbos',trad:'Traducir',conj:'und / aber',lect:'Lectura',anz:'Anuncios',mens:'Mensajes'};
+const EXT={orden:'Orden de palabras',preg:'Preguntas',hora:'La hora',poss:'sein / ihr',prep:'Preposiciones',zahl:'Números',verbo:'Verbos',trad:'Traducir',conj:'und / aber',lect:'Lectura',irr:'Verbos irregulares',sep:'Verbos separables',anz:'Anuncios',mens:'Mensajes'};
 // [tema, pregunta, correcta, mala, mala, mala, por qué, texto(opc.), 1=orden fijo]
 const EXQ=[
 ['orden','Heute Abend ___ ich fern.','sehe','sehen','siehst','sieht','El verbo va en 2ª posición y con «ich» termina en -e: Heute Abend sehe ich fern.'],
@@ -1136,8 +1136,44 @@ const EXQ=[
 ['mens','Was soll Paul mitbringen?','Brot','Pasta','Wein','Kuchen','«Bring bitte Brot mit» = trae pan. La pasta la cocina Mia.','Hallo Paul, kommst du heute um 19 Uhr zum Essen? Ich koche Pasta. Bring bitte Brot mit. Liebe Grüße, Mia'],
 ['mens','Um wie viel Uhr gibt es Essen?','Um 19 Uhr','Um 9 Uhr','Um 17 Uhr','Um 20 Uhr','19 Uhr = siebzehn+2: neunzehn Uhr (7 de la tarde).','Hallo Paul, kommst du heute um 19 Uhr zum Essen? Ich koche Pasta. Bring bitte Brot mit. Liebe Grüße, Mia'],
 ['mens','Wann ist der Termin?','Am Dienstag um halb elf.','Am Dienstag um halb zehn.','Am Montag um zehn.','Am Dienstag um elf.','10:30 = halb elf (media hora hacia las 11).','Termin beim Arzt: Herr Klein, Dienstag, 10:30 Uhr. Bitte bringen Sie Ihren Pass mit.'],
-['mens','Was soll Herr Klein mitbringen?','Seinen Pass','Sein Geld','Seinen Hund','Ein Buch','«Ihren Pass» (Sie) = su pasaporte.','Termin beim Arzt: Herr Klein, Dienstag, 10:30 Uhr. Bitte bringen Sie Ihren Pass mit.']
+['mens','Was soll Herr Klein mitbringen?','Seinen Pass','Sein Geld','Seinen Hund','Ein Buch','«Ihren Pass» (Sie) = su pasaporte.','Termin beim Arzt: Herr Klein, Dienstag, 10:30 Uhr. Bitte bringen Sie Ihren Pass mit.'],
+['conj','Ich lerne Deutsch, ___ ich in Deutschland arbeiten möchte.','weil','und dann','deshalb','aber','weil manda el verbo conjugado al FINAL: …weil ich arbeiten möchte.'],
+['conj','Ich arbeite bis fünf. Danach ___ ich Sport.','mache','machen','macht','machst','Danach ocupa la posición 1, así que el verbo va 2º y el sujeto después: Danach mache ich.'],
+['conj','Ich esse kein Fleisch, ___ ich bin Vegetarier.','denn','weil','dass','ob','denn no cambia el orden (denn ich bin). weil/dass/ob mandarían el verbo al final.'],
+['conj','¿Qué frase está bien?','Ich bin krank, deshalb bleibe ich zu Hause.','Ich bin krank, deshalb ich bleibe zu Hause.','Ich bin krank, deshalb zu Hause bleibe ich.','Ich bin krank, deshalb bleibe zu Hause ich.','deshalb (como dann, danach, also) ocupa la posición 1: después va el verbo y luego el sujeto.'],
+['conj','¿Cuál NO cambia el orden de la frase?','und','weil','dass','wenn','und, aber, oder, denn: orden normal. weil, dass, wenn, ob: verbo al final.'],
+['conj','Zuerst koche ich, dann ___ wir zusammen.','essen','esse','isst','esst','wir → essen. Tras «dann» el verbo va antes del sujeto.'],
+['conj','Ich habe Hunger, ___ koche ich jetzt.','deshalb','weil','denn','dass','deshalb = por eso, y se invierte el orden (koche ich). weil mandaría el verbo al final; denn no invierte.'],
+['conj','¿Qué frase está bien?','Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.','Ich lerne Deutsch, weil ich möchte in Deutschland arbeiten.','Ich lerne Deutsch, weil möchte ich in Deutschland arbeiten.','Ich lerne Deutsch, weil ich arbeiten in Deutschland möchte.','Tras weil, el verbo conjugado (möchte) va el último.'],
+['preg','___ kostet das Brot? – Zwei Euro.','Wie viel','Wie viele','Wer','Wo','Wie viel = cuánto (precio, cosas no contables).'],
+['preg','___ Kinder hast du? – Zwei.','Wie viele','Wie viel','Was','Wer','Wie viele = cuántos (cosas que se cuentan).'],
+['preg','___ heißt du? – Lara.','Wie','Was','Wer','Wo','Wie heißt du? = ¿cómo te llamas?'],
+['preg','___ machst du am Wochenende? – Ich gehe ins Kino.','Was','Wer','Wo','Wie','Was = qué.'],
+['preg','___ gehst du? – Ins Kino.','Wohin','Wo','Woher','Wer','Wohin = a dónde (movimiento). Respuesta: ins, nach, zu.'],
+['preg','___ fährst du zur Arbeit? – Mit dem Bus.','Wie','Wo','Wann','Wer','Wie = de qué manera / cómo. Respuesta: mit…'],
+['preg','¿Qué pregunta está bien?','Kommst du aus Spanien?','Aus Spanien du kommst?','Du aus Spanien kommst?','Kommen du aus Spanien?','Pregunta sí/no: el verbo va el primero. Con W-palabra: W + verbo + sujeto.'],
+['irr','Ich ___ müde. (sein)','bin','bist','ist','sind','sein: bin, bist, ist, sind, seid, sind.'],
+['irr','Er ___ einen Hund. (haben)','hat','habt','haben','habe','haben: habe, hast, hat, haben, habt, haben.'],
+['irr','Du ___ nach Berlin. (fahren)','fährst','fahrst','fährt','fahrt','fahren: a→ä con du y er/sie/es (fährst, fährt).'],
+['irr','Sie (ella) ___ ein Buch. (lesen)','liest','lesst','lest','lesen','lesen: e→ie con du y er/sie/es: liest.'],
+['irr','Er ___ gern Pizza. (essen)','isst','esst','essen','ist','essen: e→i con er: isst (no confundir con ist = es).'],
+['irr','Du ___ den Bus. (nehmen)','nimmst','nehmst','nimmt','nehme','nehmen: nimmst, nimmt (e→i).'],
+['irr','Ihr ___ in Berlin. (sein)','seid','bist','sind','ist','ihr → seid.'],
+['irr','Du ___ Hunger. (haben)','hast','habst','hat','habe','du hast (la b desaparece).'],
+['irr','Er ___ den Film. (sehen)','sieht','seht','siehst','sehe','sehen: siehst, sieht (e→ie).'],
+['irr','Ich ___ es nicht. (wissen)','weiß','wisse','weißt','wissen','wissen: weiß, weißt, weiß (ich y er igual).'],
+['irr','Sie (ellos) ___ nach Hause. (fahren)','fahren','fährt','fahrt','fährn','Con wir/sie/Sie → infinitivo, sin cambio de vocal.'],
+['sep','¿Qué frase está bien?','Ich stehe um sieben Uhr auf.','Ich aufstehe um sieben Uhr.','Ich auf stehe um sieben Uhr.','Ich stehen um sieben Uhr auf.','aufstehen se separa: stehe… auf (verbo 2º, prefijo al final).'],
+['sep','¿Qué frase está bien?','Wir sehen heute Abend fern.','Wir fernsehen heute Abend.','Wir heute Abend sehen fern.','Wir sehen heute fern Abend.','fernsehen → sehen… fern.'],
+['sep','Kannst du morgen ___?','einkaufen','einkaufst','kaufst ein','ein kaufen','Con modal (kannst) el verbo va entero al final, sin separar.'],
+['sep','Der Zug kommt um acht Uhr ___.','an','ein','auf','mit','ankommen → kommt… an.'],
+['sep','¿Qué frase está bien?','Ich rufe dich später an.','Ich anrufe dich später.','Ich rufe an dich später.','Ich rufen dich später an.','anrufen → rufe… an.'],
+['sep','Ich kann heute nicht ___.','mitkommen','mitkomme','kommen mit','mit kommt','Con kann → infinitivo completo al final: mitkommen.'],
+['sep','¿Qué pregunta está bien?','Wann stehst du auf?','Wann aufstehst du?','Wann du stehst auf?','Wann stehen auf du?','W + verbo + sujeto… + prefijo al final.'],
+['sep','¿Qué frase está bien?','Wir gehen heute Abend aus.','Wir ausgehen heute Abend.','Wir heute Abend gehen aus.','Wir gehen aus heute Abend nicht.','ausgehen → gehen… aus.']
 ];
+const TNAME={conj:'Orden: und, aber, dann, danach, denn',preg:'Preguntas con W',irr:'Verbos irregulares',sep:'Verbos separables'},TPOOL={conj:['conj'],preg:['preg'],irr:['irr','verbo'],sep:['sep']},TSHEET={"conj": "<ul class=\"small\"><li><b>und, aber, oder, denn</b> = «postes de al lado»: no cuentan. Después va el orden normal: <i>Ich bin müde, aber ich arbeite.</i></li><li><b>dann, danach, deshalb, also, heute…</b> sí ocupan la posición 1 → verbo 2º, luego el sujeto: <i>Danach mache ich Sport.</i></li><li><b>weil, dass, wenn, ob</b> mandan el verbo conjugado AL FINAL: <i>…weil ich Hunger habe.</i></li></ul>", "preg": "<ul class=\"small\"><li><b>Wer</b> quién · <b>Was</b> qué · <b>Wann</b> cuándo · <b>Wie</b> cómo · <b>Warum</b> por qué</li><li><b>Wo</b> dónde estás (in) · <b>Wohin</b> a dónde vas (ins, nach) · <b>Woher</b> de dónde vienes (aus)</li><li><b>Wie alt</b> cuántos años · <b>Wie viel</b> cuánto (precio) · <b>Wie viele</b> cuántos (se cuentan)</li><li>Orden: <b>W-palabra + verbo + sujeto</b>. Sin W-palabra, el verbo va primero: <i>Kommst du aus Spanien?</i></li></ul>", "irr": "<ul class=\"small\"><li><b>sein</b>: bin, bist, ist, sind, seid, sind</li><li><b>haben</b>: habe, hast, hat, haben, habt, haben</li><li><b>fahren</b>: fahre, <u>fährst</u>, <u>fährt</u>, fahren, fahrt, fahren</li><li><b>sprechen</b>: spreche, <u>sprichst</u>, <u>spricht</u> · <b>essen</b>: <u>isst</u> · <b>nehmen</b>: <u>nimmst</u>, <u>nimmt</u> · <b>lesen</b>: <u>liest</u> · <b>sehen</b>: <u>siehst</u>, <u>sieht</u> · <b>wissen</b>: <u>weiß</u>, weißt, weiß</li><li>Truco: el cambio de vocal solo pasa con <b>du</b> y <b>er/sie/es</b>.</li></ul>", "sep": "<ul class=\"small\"><li>Prefijos que se separan: <b>an, auf, aus, ein, mit, fern, ab, zurück</b>.</li><li>Frase normal: el verbo 2º y el prefijo <b>al final</b>: <i>Ich stehe um sieben auf.</i></li><li>Con <b>kann, muss, will</b> o en infinitivo: todo junto al final: <i>Ich muss früh aufstehen.</i></li><li>Pregunta: <i>Wann stehst du auf?</i></li></ul>"};
+
 const RD1='Ben ist 29 Jahre alt und kommt aus Salzburg in Österreich. Er ist Koch und arbeitet in einem Hotel. Er ist nicht verheiratet, aber er hat einen Hund. Der Hund heißt Max. Am Wochenende geht Ben mit Max in die Berge. Abends kocht er gern für seine Freunde.';
 const ADS='Anzeige A: 2-Zimmer-Wohnung mit Balkon, 55 m², 690 € warm. Ruhig, nahe U-Bahn. Keine Haustiere.\nAnzeige B: WG-Zimmer, 14 m², 360 € warm. Wir sind drei Studenten. Nur für Studenten.\nAnzeige C: Haus mit Garten, 4 Zimmer, 1.600 € kalt. Haustiere erlaubt.';
 const EXSETS=[
@@ -1156,6 +1192,7 @@ const genExam=()=>shuffle(EXALL).slice(0,12).concat(EXSETS.map(mkEx));
 function examView(){const x=U.ex;
   if(!x)return `<div class="box"><h3>Simulacro de examen · A B C D</h3><p>20 preguntas de elegir, con lo que cayó en tu ficha: verbo en 2ª posición, preguntas, la hora, <i>sein/ihr</i>, preposiciones, números, plurales, un texto corto y anuncios. Funciona sin Claude y sin escribir.</p>
    <p class="muted small">Tu mejor nota: ${S.exbest||0} de 20.</p><div class="row"><button class="btn pri" data-a="exStart">Empezar simulacro</button></div>
+   <span class="lab">Repasos por tema (ficha + 10 preguntas)</span><div class="row">${Object.keys(TNAME).map(t=>`<button class="chip" data-a="exTema" data-t="${t}">${TNAME[t]}</button>`).join('')}</div>
    <details><summary>Repaso de última hora (1 minuto)</summary><div><ul class="small">
    <li><b>Verbo en 2ª posición</b>: Heute Abend <u>sehe</u> ich fern. Con «und, aber, denn» el orden no cambia.</li>
    <li><b>Pregunta con palabra (Wo, Woher, Wie, Wann, Wer)</b>: palabra + verbo + sujeto. Sin palabra: verbo primero.</li>
@@ -1173,6 +1210,7 @@ function examView(){const x=U.ex;
   const q=x.qs[x.i],pk=x.pick,right=pk!==null&&q.o[pk]===q.a;
   return `<div class="box"><div class="row" style="justify-content:space-between"><span class="lab">Pregunta ${x.i+1} de ${x.qs.length} · ${EXT[q.t]}</span><span class="lab">${x.res.filter(r=>r.ok).length} bien</span></div>
    <div class="track" style="margin:2px 7px 4px"><i style="width:${x.i/x.qs.length*100}%"></i></div>
+   ${x.sheet?`<details><summary>Ficha: ${TNAME[x.sheet]}</summary><div>${TSHEET[x.sheet]}</div></details>`:''}
    ${q.ctx?`<p class="de" style="font-size:19px">${esc(q.ctx).replace(/\n/g,'<br>')}</p>`:''}
    <p class="de" style="font-size:24px">${esc(q.q)}</p>
    <div class="opts">${q.o.map((o,k)=>`<button class="opt ${pk===null?'':o===q.a?'ok':k===pk?'no':''}" data-a="exPick" data-k="${k}" ${pk!==null?'disabled':''}><b>${'ABCD'[k]}</b> ${esc(o)}</button>`).join('')}</div>
@@ -1199,8 +1237,9 @@ const mic=(id,l)=>`<button type="button" class="btn sm mic" data-a="mic" data-fo
 const fb=(ok,html)=>`<p class="fb ${ok?'ok':'bad'}">${html}</p>`;
 const A={
   say:b=>say(b.dataset.t,+b.dataset.r),
+  exTema:b=>{const t=b.dataset.t;U.ex={qs:shuffle(EXALL.filter(q=>TPOOL[t].includes(q.t))).slice(0,10),i:0,pick:null,res:[],sheet:t};render()},
   exStart:()=>{U.ex={qs:genExam(),i:0,pick:null,res:[]};render()},
-  exRetry:()=>{const x=U.ex;U.ex={qs:x.qs.filter((q,k)=>!x.res[k].ok),i:0,pick:null,res:[]};render()},
+  exRetry:()=>{const x=U.ex;U.ex={qs:x.qs.filter((q,k)=>!x.res[k].ok),i:0,pick:null,res:[],sheet:x.sheet};render()},
   exPick:b=>{const x=U.ex,q=x.qs[x.i];if(x.pick!==null)return;x.pick=+b.dataset.k;const ok=q.o[x.pick]===q.a;x.res.push({t:q.t,ok});
     if(ok)pts(2,'e');else err('Examen',q.o[x.pick],q.a);ding(ok);render()},
   exNext:()=>{const x=U.ex;x.i++;x.pick=null;if(x.i>=x.qs.length){const n=x.res.filter(r=>r.ok).length;if(x.qs.length===20&&n>(S.exbest||0)){S.exbest=n;save()}}render()},
