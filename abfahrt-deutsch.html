@@ -132,6 +132,7 @@ ul.plain li:first-child{border-top:0;padding-top:0}
 mark.lt{background:var(--yellow);color:var(--yellow-ink);border-radius:2px;padding:0 1px;font-weight:700}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:420px){.opts{grid-template-columns:1fr}}
+.opt b{opacity:.55;margin-right:6px}
 .opt{border:2px solid var(--rule);background:var(--field);color:var(--ink);border-radius:6px;padding:12px 14px;font:600 18px/1.3 var(--fb);cursor:pointer;min-height:56px;text-align:left}
 .opt:hover:not([disabled]){border-color:var(--line)}
 .opt.ok{background:var(--okbg);border-color:var(--ok)} .opt.no{background:var(--badbg);border-color:var(--bad)} .opt[disabled]{cursor:default}
@@ -164,7 +165,7 @@ a.lnk{color:inherit;font-weight:600;text-underline-offset:3px}
 
 <script>
 /* ============ DATOS ============ */
-const TABS=[['hoy','Hoy','Heute','Tu panel de salidas del día'],['reformular','Reformular','Umformulieren','Una frase, hasta tres maneras de decirla'],['vocabulario','Vocabulario','Wortschatz','Lektion 0 y 1, tu libreta y 60 palabras más'],['oido','Oído','Hören','Dictados y alemán de la calle'],['canciones','Canciones','Lieder','Cada canción, una lección'],['gramatica','Gramática','Grammatik','Cómo se monta una frase alemana'],['orden','Orden','Wortstellung','Toca las palabras y construye la frase'],['jugar','Jugar','Spielen','Partida rápida y charla con Claude']];
+const TABS=[['hoy','Hoy','Heute','Tu panel de salidas del día'],['reformular','Reformular','Umformulieren','Una frase, hasta tres maneras de decirla'],['vocabulario','Vocabulario','Wortschatz','Lektion 0 y 1, tu libreta y 60 palabras más'],['oido','Oído','Hören','Dictados y alemán de la calle'],['canciones','Canciones','Lieder','Cada canción, una lección'],['gramatica','Gramática','Grammatik','Cómo se monta una frase alemana'],['orden','Orden','Wortstellung','Toca las palabras y construye la frase'],['jugar','Jugar','Spielen','Simulacro, partida rápida y charla']];
 
 const VOCAB=[
 ["die Besprechung","la reunión","Die Besprechung dauert länger als ein Rammstein-Konzert.","La reunión dura más que un concierto de Rammstein."],
@@ -827,7 +828,7 @@ async function ask(shape,body,btn){
 const needAI=()=>{if(ai)return true;toast('Claude no está disponible ahora. Sigue con los ejercicios guardados: todos tienen solución.');return false};
 
 /* ============ VISTAS ============ */
-const U={ref:{t:'todo',i:-1},voc:{m:'cartas',show:false,q:''},dic:{i:-1},idi:null,ord:{r:'todo',i:-1,pick:[],pool:null,res:null},song:null,g:null,chat:null};
+const U={ref:{t:'todo',i:-1},voc:{m:'cartas',show:false,q:''},dic:{i:-1},idi:null,ord:{r:'todo',i:-1,pick:[],pool:null,res:null},ex:null,song:null,g:null,chat:null};
 const tab=()=>{const h=location.hash.slice(1);return TABS.findIndex(t=>t[0]===h)>=0?h:'hoy'};
 const st=i=>`<div><div class="st"><span class="pill p${i+1}">U${i+1}</span><h2>${TABS[i][1]}<small>${TABS[i][2]} · ${TABS[i][3]}</small></h2></div><div class="route" style="margin-top:12px"></div></div>`;
 const AIOFF='<p class="aioff">Claude no está disponible ahora mismo. Todo funciona con los ejercicios guardados y sus soluciones.</p>';
@@ -855,7 +856,7 @@ V.hoy=()=>{
     <label class="row small muted" for="goal">Objetivo diario <select id="goal" data-ch="goal" style="width:auto">${[30,50,80,120].map(x=>`<option ${x===g?'selected':''}>${x}</option>`).join('')}</select> puntos</label></div>
   </div>
   <div class="box"><span class="lab">Tu nivel</span><div class="row" role="group" aria-label="Nivel">${LVLS.map((n,i)=>`<button class="chip" data-a="setLvl" data-n="${i}" aria-pressed="${S.lvl===i}">${n}</button>`).join('')}</div><p class="muted small">${['Saludos, presentarse, sein y haben, preguntas, familia, mein y dein, profesiones y gern. Todo lo demás espera hasta que lo cambies.','Añade la hora, la rutina diaria, verbos separables, modales y reflexivos, acusativo y dativo, pronombres y transporte.','Añade subordinadas, Perfekt y pasiva.'][S.lvl]}</p><div class="row"><span class="small muted">Lectura:</span><button class="chip" data-a="easy" aria-pressed="${!!S.easy}">Letra más clara y espaciada</button></div></div>
-  <a class="cta" href="#jugar"><b class="pill p8">U8</b><span><b>¿Poco tiempo o pocas ganas?</b><br><span class="small">Una partida de 2 minutos solo tocando, o una charla con Claude.</span></span></a>
+  <a class="cta" href="#jugar"><b class="pill p8">U8</b><span><b>¿Poco tiempo o pocas ganas?</b><br><span class="small">Simulacro de examen A/B/C/D, una partida de 2 minutos o una charla con Claude.</span></span></a>
   <div class="board" aria-label="Tareas de hoy"><div class="hd"><span>ABFAHRT · TAREAS DE HOY</span><span>${TASKS.filter(t=>(d.k[t[0]]||0)>=t[1]).length}/${TASKS.length}</span></div>
    ${TASKS.map(t=>{const n=Math.min(d.k[t[0]]||0,t[1]),ok=n>=t[1];return `<a href="#${t[3]}" class="${ok?'done':''}"><b class="pill p${t[4]}">U${t[4]}</b><div>${t[2]}</div><span class="stt">${ok?'erledigt ✓':n+'/'+t[1]}</span></a>`}).join('')}</div>
   <div class="box"><h3>Esta semana</h3>
@@ -1084,7 +1085,99 @@ function chatView(){const c=U.chat;
   <input type="text" id="chatIn" autocomplete="off" spellcheck="false" placeholder="Tu respuesta (en alemán, o en español si te atascas)" aria-label="Tu respuesta">
   <div class="row">${uml()}${mic('chatIn','de')}</div>
   <div class="row"><button class="btn pri" data-a="chatSend" ${c.busy?'disabled':''}>Enviar</button></div></div>`}
-V.jugar=()=>gameView()+chatView();
+
+/* ============ SIMULACRO A/B/C/D ============ */
+const EXT={orden:'Orden de palabras',preg:'Preguntas',hora:'La hora',poss:'sein / ihr',prep:'Preposiciones',zahl:'Números',verbo:'Verbos',trad:'Traducir',conj:'und / aber',lect:'Lectura',anz:'Anuncios',mens:'Mensajes'};
+// [tema, pregunta, correcta, mala, mala, mala, por qué, texto(opc.), 1=orden fijo]
+const EXQ=[
+['orden','Heute Abend ___ ich fern.','sehe','sehen','siehst','sieht','El verbo va en 2ª posición y con «ich» termina en -e: Heute Abend sehe ich fern.'],
+['orden','¿Qué frase está bien?','Am Wochenende besuche ich meine Eltern.','Am Wochenende ich besuche meine Eltern.','Ich am Wochenende meine Eltern besuche.','Besuche am Wochenende ich meine Eltern.','Verbo siempre en 2ª posición: lo que va primero (Am Wochenende) cuenta como UNA posición.'],
+['orden','Kannst du gut ___?','kochen','kocht','koche','gekocht','Con kannst/muss/will el otro verbo va al final y en infinitivo: kochen.'],
+['orden','¿Qué frase está bien?','Ich kaufe ein und dann koche ich.','Ich einkaufe und dann ich koche.','Ich kaufe ein und dann ich koche.','Ich einkaufen und dann kochen ich.','einkaufen se separa (kaufe… ein). Tras «dann» el verbo va antes del sujeto: dann koche ich.'],
+['orden','Heute muss sie früh ___.','aufstehen','aufsteht','steht auf','aufstehe','Con muss, el segundo verbo va al final y sin separar: aufstehen.'],
+['orden','¿Qué frase está bien?','Der Zug fährt um acht Uhr ab.','Der Zug abfährt um acht Uhr.','Der Zug um acht Uhr fährt ab.','Der Zug fahren um acht Uhr ab.','abfahren se separa: fährt… ab. El verbo conjugado, en 2ª posición; la partícula al final.'],
+['preg','___ wohnst du? – In Salzburg.','Wo','Woher','Wohin','Wer','Wo = dónde estás. Woher = de dónde vienes. Wohin = a dónde vas.'],
+['preg','___ kommst du? – Aus Spanien.','Woher','Wo','Wohin','Wie','Woher = ¿de dónde? Responde con «aus».'],
+['preg','___ alt bist du? – Fünfundzwanzig.','Wie','Was','Wo','Wer','Wie alt = cuántos años.'],
+['preg','___ stehst du auf? – Um sechs Uhr.','Wann','Wer','Wo','Woher','Wann = cuándo / a qué hora.'],
+['preg','___ ist das? – Das ist mein Bruder.','Wer','Wo','Wann','Woher','Wer = quién (persona).'],
+['hora','16:30 Uhr = ?','Es ist halb fünf.','Es ist halb vier.','Es ist halb sechs.','Es ist Viertel nach vier.','«halb» mira a la hora que viene: 16:30 es media hora hacia las 5 = halb fünf.'],
+['hora','08:45 Uhr = ?','Viertel vor neun','Viertel nach acht','Viertel vor acht','Viertel nach neun','Viertel vor neun = las nueve menos cuarto.'],
+['hora','07:15 Uhr = ?','Viertel nach sieben','Viertel vor sieben','Halb sieben','Viertel nach acht','Viertel nach sieben = las siete y cuarto.'],
+['hora','Der Kurs beginnt ___ neun Uhr.','um','am','im','bei','Hora exacta = um. (am Abend, im Mai).'],
+['hora','Der Laden ist ___ 9 ___ 18 Uhr geöffnet.','von / bis','um / bis','ab / von','bei / zu','von… bis = de… a…'],
+['poss','Tobias hat eine Schwester. ___ Schwester heißt Lena.','Seine','Ihre','Sein','Ihr','Poseedor = Tobias (él) → sein. Schwester es femenino → Seine. Se mira QUIÉN posee, no lo poseído.'],
+['poss','Anna hat einen Sohn. ___ Sohn ist drei.','Ihr','Sein','Seine','Ihre','Poseedora = Anna (ella) → ihr. Sohn es masculino → sin -e: Ihr Sohn.'],
+['poss','Das ist Herr Klein. ___ Frau arbeitet bei Siemens.','Seine','Ihre','Sein','Ihr','Herr Klein es él → sein; Frau es femenino → Seine.'],
+['poss','Ich habe zwei Brüder. ___ Brüder sind nett.','Meine','Mein','Deine','Seine','Plural → -e: Meine Brüder.'],
+['prep','Heute gehen wir ___ Kino.','ins','im','am','bei','Movimiento a un sitio: in das = ins. (im Kino = estar dentro).'],
+['prep','Mia arbeitet ___ Lufthansa.','bei','auf','in','an','Trabajar en una empresa = bei.'],
+['prep','Ich fahre ___ dem Bus zur Arbeit.','mit','bei','von','nach','Medio de transporte = mit.'],
+['prep','___ Abend sehe ich fern.','Am','Im','Um','Bei','Momentos del día: am Morgen/Abend (la noche es «in der Nacht»).'],
+['prep','Wir essen ___ halb eins.','um','am','in','bei','Hora = um: um halb eins.'],
+['prep','Ich komme ___ Spanien.','aus','in','nach','von','Origen = aus.'],
+['zahl','92 = ?','zweiundneunzig','neunundzwanzig','neunzigzwei','zwölfundneunzig','En alemán se dice al revés: 2 + und + 90 → zweiundneunzig.'],
+['zahl','37 = ?','siebenunddreißig','dreiundsiebzig','siebenunddreizig','dreißigsieben','7 + und + 30 → sieben-und-dreißig (ojo: dreißig con ß, no «dreizig»).'],
+['zahl','48 = ?','achtundvierzig','vierundachtzig','achtzehn','vierzigacht','8 + und + 40 → achtundvierzig.'],
+['zahl','30 = ?','dreißig','dreizehn','dreiundzwanzig','drei','13 = dreizehn, 30 = dreißig.'],
+['verbo','Ein Kind, zwei ___.','Kinder','Kinders','Kindern','Kinde','El plural de Kind es Kinder (y no lleva -s extra).'],
+['verbo','Wir ___ zwei Kinder.','haben','hat','habe','sind','wir → haben.'],
+['verbo','Er ___ gut Deutsch.','spricht','sprecht','spreche','sprichst','sprechen cambia e→i con er/sie/es: er spricht.'],
+['verbo','Ich ___ aus Spanien.','komme','kommst','kommt','kommen','ich → -e.'],
+['verbo','Du ___ Student.','bist','ist','bin','seid','sein: ich bin, du bist, er ist.'],
+['verbo','Sie (ella) ___ Lehrerin.','ist','bist','sind','seid','er/sie/es → ist.'],
+['verbo','Ich ___ nicht schwimmen.','kann','kannst','können','könne','ich kann (sin -e, es irregular).'],
+['verbo','Wir ___ heute nicht arbeiten.','müssen','muss','musst','müsst','wir → müssen (infinitivo igual).'],
+['trad','Wie alt bist du? =','¿Cuántos años tienes?','¿Cómo estás?','¿De dónde eres?','¿Cuándo naciste?','Wie alt = cuántos años.'],
+['trad','Sie haben zwei Kinder. =','Ellos tienen dos hijos.','Ella tiene dos hijos.','Ellos son dos hijos.','Tú tienes dos hijos.','Sie haben (haben en plural) = ellos tienen. Ella sería «Sie hat».'],
+['trad','«Vivo en Berlín y trabajo mucho» =','Ich wohne in Berlin und arbeite viel.','Ich wohnen in Berlin und arbeiten viel.','Ich wohne in Berlin und ich arbeiten viel.','Ich bin wohne in Berlin und arbeite viel.','ich → -e en los dos verbos; «und» no cambia el orden.'],
+['conj','Ich bin müde, ___ ich muss arbeiten.','aber','weil','dass','ob','«aber» no cambia el orden (ich muss). weil/dass/ob mandan el verbo al final.'],
+['conj','Ich esse Pizza und dann ___ ich Kaffee.','trinke','trinken','trinkst','trinkt','Tras «dann» va primero el verbo: dann trinke ich.'],
+['mens','Was soll Paul mitbringen?','Brot','Pasta','Wein','Kuchen','«Bring bitte Brot mit» = trae pan. La pasta la cocina Mia.','Hallo Paul, kommst du heute um 19 Uhr zum Essen? Ich koche Pasta. Bring bitte Brot mit. Liebe Grüße, Mia'],
+['mens','Um wie viel Uhr gibt es Essen?','Um 19 Uhr','Um 9 Uhr','Um 17 Uhr','Um 20 Uhr','19 Uhr = siebzehn+2: neunzehn Uhr (7 de la tarde).','Hallo Paul, kommst du heute um 19 Uhr zum Essen? Ich koche Pasta. Bring bitte Brot mit. Liebe Grüße, Mia'],
+['mens','Wann ist der Termin?','Am Dienstag um halb elf.','Am Dienstag um halb zehn.','Am Montag um zehn.','Am Dienstag um elf.','10:30 = halb elf (media hora hacia las 11).','Termin beim Arzt: Herr Klein, Dienstag, 10:30 Uhr. Bitte bringen Sie Ihren Pass mit.'],
+['mens','Was soll Herr Klein mitbringen?','Seinen Pass','Sein Geld','Seinen Hund','Ein Buch','«Ihren Pass» (Sie) = su pasaporte.','Termin beim Arzt: Herr Klein, Dienstag, 10:30 Uhr. Bitte bringen Sie Ihren Pass mit.']
+];
+const RD1='Ben ist 29 Jahre alt und kommt aus Salzburg in Österreich. Er ist Koch und arbeitet in einem Hotel. Er ist nicht verheiratet, aber er hat einen Hund. Der Hund heißt Max. Am Wochenende geht Ben mit Max in die Berge. Abends kocht er gern für seine Freunde.';
+const ADS='Anzeige A: 2-Zimmer-Wohnung mit Balkon, 55 m², 690 € warm. Ruhig, nahe U-Bahn. Keine Haustiere.\nAnzeige B: WG-Zimmer, 14 m², 360 € warm. Wir sind drei Studenten. Nur für Studenten.\nAnzeige C: Haus mit Garten, 4 Zimmer, 1.600 € kalt. Haustiere erlaubt.';
+const EXSETS=[
+['lect','Woher kommt Ben?','Aus Österreich','Aus der Schweiz','Aus Deutschland','Aus Spanien','Salzburg liegt in Österreich.',RD1],
+['lect','Was ist Ben von Beruf?','Koch','Lehrer','Arzt','Student','«Er ist Koch» = es cocinero.',RD1],
+['lect','Wer ist Max?','Bens Hund','Bens Bruder','Bens Freund','Bens Chef','«Der Hund heißt Max.»',RD1],
+['lect','Was macht Ben am Wochenende?','Er geht mit dem Hund in die Berge.','Er arbeitet im Hotel.','Er fährt nach Spanien.','Er kocht für seine Familie.','«Am Wochenende geht Ben mit Max in die Berge.»',RD1],
+['anz','Eva ist Studentin und hat wenig Geld. Sie sucht ein günstiges Zimmer.','Anzeige B','Anzeige A','Anzeige C','Keine Anzeige passt','B: Zimmer, 360 €, für Studenten.',ADS,1],
+['anz','Familie Öztürk hat zwei Kinder und einen Hund. Sie braucht viel Platz und einen Garten.','Anzeige C','Anzeige A','Anzeige B','Keine Anzeige passt','C: Haus mit Garten, Haustiere erlaubt.',ADS,1],
+['anz','Paul arbeitet in der Stadt. Er sucht eine kleine Wohnung mit Balkon. Er hat keine Tiere.','Anzeige A','Anzeige B','Anzeige C','Keine Anzeige passt','A: 2 Zimmer mit Balkon, nahe U-Bahn.',ADS,1],
+['anz','Frau Roth sucht eine Wohnung mit Garage in der Stadt.','Keine Anzeige passt','Anzeige A','Anzeige B','Anzeige C','Ninguna menciona garaje.',ADS,1]
+];
+const mkEx=r=>({t:r[0],q:r[1],a:r[2],o:r[8]?r.slice(2,6):shuffle(r.slice(2,6)),why:r[6],ctx:r[7]||''});
+const EXALL=EXQ.map(mkEx);
+const genExam=()=>shuffle(EXALL).slice(0,12).concat(EXSETS.map(mkEx));
+function examView(){const x=U.ex;
+  if(!x)return `<div class="box"><h3>Simulacro de examen · A B C D</h3><p>20 preguntas de elegir, con lo que cayó en tu ficha: verbo en 2ª posición, preguntas, la hora, <i>sein/ihr</i>, preposiciones, números, plurales, un texto corto y anuncios. Funciona sin Claude y sin escribir.</p>
+   <p class="muted small">Tu mejor nota: ${S.exbest||0} de 20.</p><div class="row"><button class="btn pri" data-a="exStart">Empezar simulacro</button></div>
+   <details><summary>Repaso de última hora (1 minuto)</summary><div><ul class="small">
+   <li><b>Verbo en 2ª posición</b>: Heute Abend <u>sehe</u> ich fern. Con «und, aber, denn» el orden no cambia.</li>
+   <li><b>Pregunta con palabra (Wo, Woher, Wie, Wann, Wer)</b>: palabra + verbo + sujeto. Sin palabra: verbo primero.</li>
+   <li><b>halb</b> mira a la hora siguiente: 16:30 = halb fünf. 8:45 = Viertel vor neun.</li>
+   <li><b>sein / ihr</b>: depende de QUIÉN posee. Él → sein, ella → ihr. Con femenino o plural, añade -e: Seine Schwester, Ihre Kinder.</li>
+   <li><b>ins Kino</b> (voy), <b>bei</b> Siemens, <b>am</b> Abend, <b>um</b> sieben, <b>mit</b> dem Bus, <b>aus</b> Spanien, <b>von… bis</b>.</li>
+   <li><b>Números</b> al revés: 92 = zwei-und-neunzig, 37 = sieben-und-dreißig.</li>
+   <li><b>Kind → Kinder</b>. Verbos separables: Ich kaufe ein. Con muss/kann: el otro verbo al final.</li></ul></div></details></div>`;
+  if(x.i>=x.qs.length){const ok=x.res.filter(r=>r.ok).length,by={};x.res.forEach((r,k)=>{const b=by[r.t]=by[r.t]||[0,0];b[1]++;if(r.ok)b[0]++});const bad=x.qs.filter((q,k)=>!x.res[k].ok);
+   return `<div class="box"><h3>Simulacro terminado</h3><div class="row" style="align-items:baseline"><span class="big">${ok}</span><span class="de">/ ${x.qs.length}</span></div>
+   <p>${ok>=x.qs.length*.85?'Sehr gut! Vas sobrado.':ok>=x.qs.length*.6?'Gut! Aprobarías. Mira lo que falló para no repetirlo.':'Aún se puede mejorar: repasa lo de abajo, que sale lo mismo.'}</p>
+   <div class="row">${Object.keys(by).map(t=>`<span class="chip">${EXT[t]} ${by[t][0]}/${by[t][1]}</span>`).join('')}</div>
+   ${bad.length?`<span class="lab">Lo que has fallado</span>${bad.map(q=>`<p class="small"><b>${esc(q.q)}</b> → <b class="s">${esc(q.a)}</b><br>${esc(q.why)}</p>`).join('')}`:''}
+   <div class="row"><button class="btn pri" data-a="exStart">Otro simulacro</button>${bad.length?`<button class="btn" data-a="exRetry">Repetir las falladas</button>`:''}</div></div>`}
+  const q=x.qs[x.i],pk=x.pick,right=pk!==null&&q.o[pk]===q.a;
+  return `<div class="box"><div class="row" style="justify-content:space-between"><span class="lab">Pregunta ${x.i+1} de ${x.qs.length} · ${EXT[q.t]}</span><span class="lab">${x.res.filter(r=>r.ok).length} bien</span></div>
+   <div class="track" style="margin:2px 7px 4px"><i style="width:${x.i/x.qs.length*100}%"></i></div>
+   ${q.ctx?`<p class="de" style="font-size:19px">${esc(q.ctx).replace(/\n/g,'<br>')}</p>`:''}
+   <p class="de" style="font-size:24px">${esc(q.q)}</p>
+   <div class="opts">${q.o.map((o,k)=>`<button class="opt ${pk===null?'':o===q.a?'ok':k===pk?'no':''}" data-a="exPick" data-k="${k}" ${pk!==null?'disabled':''}><b>${'ABCD'[k]}</b> ${esc(o)}</button>`).join('')}</div>
+   ${pk!==null?`<p class="fb ${right?'ok':'bad'}"><b class="${right?'s':'n'}">${right?'Richtig!':'Era: '+'ABCD'[q.o.indexOf(q.a)]+' · '+esc(q.a)}</b><br>${esc(q.why)}</p><div class="row"><button class="btn pri" data-a="exNext">${x.i+1<x.qs.length?'Siguiente':'Ver resultado'}</button></div>`:''}</div>`}
+V.jugar=()=>examView()+gameView()+chatView();
 const CSHAPE='{"ok":true,"corregida":"la respuesta del alumno corregida (igual si estaba bien)","explica":"en español, una frase amable y sencilla: qué cambiar y por qué; vacío si estaba perfecta","de":"tu siguiente mensaje en alemán: una reacción breve y una sola pregunta nueva y corta","es":"traducción al español de tu mensaje","sugerencias":["respuesta posible corta","otra","otra"]}';
 async function chatTurn(text){const c=U.chat;c.busy=true;if(text)c.m.push({who:'me',text});render();
   const hist=c.m.slice(-12).map(m=>m.who==='bot'?'Compañero: '+m.de:'Alumno: <alumno>'+m.text+'</alumno>').join('\n');
@@ -1106,6 +1199,11 @@ const mic=(id,l)=>`<button type="button" class="btn sm mic" data-a="mic" data-fo
 const fb=(ok,html)=>`<p class="fb ${ok?'ok':'bad'}">${html}</p>`;
 const A={
   say:b=>say(b.dataset.t,+b.dataset.r),
+  exStart:()=>{U.ex={qs:genExam(),i:0,pick:null,res:[]};render()},
+  exRetry:()=>{const x=U.ex;U.ex={qs:x.qs.filter((q,k)=>!x.res[k].ok),i:0,pick:null,res:[]};render()},
+  exPick:b=>{const x=U.ex,q=x.qs[x.i];if(x.pick!==null)return;x.pick=+b.dataset.k;const ok=q.o[x.pick]===q.a;x.res.push({t:q.t,ok});
+    if(ok)pts(2,'e');else err('Examen',q.o[x.pick],q.a);ding(ok);render()},
+  exNext:()=>{const x=U.ex;x.i++;x.pick=null;if(x.i>=x.qs.length){const n=x.res.filter(r=>r.ok).length;if(x.qs.length===20&&n>(S.exbest||0)){S.exbest=n;save()}}render()},
   gStart:()=>{U.g={qs:genGame(),i:0,ok:0,combo:0,best:0,pick:null};render()},
   gPick:b=>{const g=U.g,q=g.qs[g.i];if(g.pick!==null)return;g.pick=+b.dataset.k;const ok=q.o[g.pick]===q.a;
     if(ok){g.ok++;g.combo++;g.best=Math.max(g.best,g.combo);pts(g.combo>=3?3:2,'g')}else{g.combo=0;err('Partida',q.o[g.pick],q.w?q.w.de+' = '+q.w.es:q.say);pts(0,'g')}
